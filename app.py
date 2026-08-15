@@ -18,427 +18,569 @@ from utils.vector_store import FAISSVectorStore
 
 # Configure Streamlit App Layout
 st.set_page_config(
-    page_title="AI Resume Interviewer & RAG Intelligence",
-    page_icon="⚡",
+    page_title="AI-QA // SPIDER-NET RAG ENGINE",
+    page_icon="🕸️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# World-Class Sleek Dark Theme & Glassmorphic HUD CSS with High-Contrast Typography
-CUSTOM_CSS = """
+# ==============================================================================
+# SPIDER-MAN INSPIRED CINEMATIC FUTURISTIC HUD CSS & ANIMATIONS
+# ==============================================================================
+SPIDER_THEME_CSS = """
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
-    
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
     :root {
-        --bg-main: #080b12;
-        --card-bg: rgba(17, 24, 39, 0.85);
-        --card-border: rgba(255, 255, 255, 0.12);
-        --accent-cyan: #38bdf8;
-        --accent-purple: #a855f7;
-        --text-primary: #ffffff !important;
-        --text-secondary: #cbd5e1 !important;
-        --text-muted: #94a3b8 !important;
+        --bg-void: #050505;
+        --bg-panel: #0D0D11;
+        --bg-glass: rgba(13, 13, 17, 0.78);
+        --red-primary: #E50914;
+        --red-bright: #FF1E2D;
+        --red-dark: #5C0008;
+        --blue-accent: #1677FF;
+        --blue-glow: rgba(22, 119, 255, 0.45);
+        --red-glow: rgba(255, 30, 45, 0.35);
+        --text-white: #F5F5F5;
+        --text-muted: #A7A7B0;
     }
 
-    /* Global Typography & Font Visibility */
-    html, body, [class*="css"], .stApp {
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-        background-color: var(--bg-main) !important;
-        color: #f8fafc !important;
-        -webkit-font-smoothing: antialiased;
+    /* Global Cosmic Void Background */
+    .stApp {
+        background-color: var(--bg-void) !important;
+        background-image: 
+            radial-gradient(circle at 10% 10%, rgba(229, 9, 20, 0.08) 0%, transparent 40%),
+            radial-gradient(circle at 90% 90%, rgba(22, 119, 255, 0.07) 0%, transparent 40%),
+            radial-gradient(circle at 50% 50%, rgba(92, 0, 8, 0.05) 0%, transparent 60%) !important;
+        font-family: 'Inter', sans-serif !important;
+        color: var(--text-white) !important;
+        overflow-x: hidden;
     }
-    
-    /* Ensure ALL Headings & Paragraphs are crisp and 100% visible */
-    h1, h2, h3, h4, h5, h6 {
-        font-family: 'Outfit', sans-serif !important;
+
+    /* Headings with Sci-Fi Orbitron & Space Grotesk */
+    h1, h2, h3, .hud-title {
+        font-family: 'Orbitron', sans-serif !important;
+        letter-spacing: 0.04em !important;
         color: #ffffff !important;
-        font-weight: 700 !important;
-        letter-spacing: -0.01em;
+        text-transform: uppercase;
     }
-    
-    p, span, div, li, label, strong, em {
-        color: #f1f5f9;
-    }
-    
-    .stMarkdown, .stMarkdown p, .stMarkdown div {
+
+    h4, h5, h6 {
+        font-family: 'Space Grotesk', sans-serif !important;
         color: #f1f5f9 !important;
-        font-size: 0.96rem;
-        line-height: 1.6;
+        letter-spacing: 0.02em;
     }
 
-    /* High Contrast Streamlit Tabs */
-    button[data-baseweb="tab"] {
-        background-color: rgba(30, 41, 59, 0.4) !important;
-        border-radius: 10px 10px 0 0 !important;
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
-        padding: 10px 20px !important;
-        margin-right: 6px !important;
-    }
-    
-    button[data-baseweb="tab"] p, button[data-baseweb="tab"] div, button[data-baseweb="tab"] span {
-        color: #cbd5e1 !important;
-        font-family: 'Outfit', sans-serif !important;
-        font-size: 1rem !important;
-        font-weight: 600 !important;
-    }
-    
-    button[data-baseweb="tab"][aria-selected="true"] {
-        background: rgba(99, 102, 241, 0.25) !important;
-        border-color: #8b5cf6 !important;
-    }
-    
-    button[data-baseweb="tab"][aria-selected="true"] p {
-        color: #ffffff !important;
-        font-weight: 800 !important;
+    /* Animated Spider-Web Background Canvas */
+    #spider-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.45;
     }
 
-    /* Sidebar High Contrast Visibility */
+    /* Sidebar Spider Lab HUD */
     section[data-testid="stSidebar"] {
-        background-color: rgba(11, 15, 25, 0.95) !important;
+        background: rgba(10, 10, 14, 0.94) !important;
+        border-right: 1px solid rgba(229, 9, 20, 0.3) !important;
+        box-shadow: 10px 0 30px -10px rgba(92, 0, 8, 0.4) !important;
         backdrop-filter: blur(20px);
-        border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
     }
     
     section[data-testid="stSidebar"] * {
-        color: #f1f5f9 !important;
+        color: var(--text-white) !important;
     }
     
-    section[data-testid="stSidebar"] h1, 
-    section[data-testid="stSidebar"] h2, 
-    section[data-testid="stSidebar"] h3, 
-    section[data-testid="stSidebar"] h4 {
-        color: #ffffff !important;
+    section[data-testid="stSidebar"] hr {
+        border-color: rgba(255, 30, 45, 0.2) !important;
     }
 
-    /* Form Controls & Inputs */
-    .stTextInput label, .stTextArea label, .stSelectbox label, .stSlider label, .stFileUploader label {
-        color: #ffffff !important;
-        font-weight: 700 !important;
-        font-size: 0.92rem !important;
-        margin-bottom: 6px !important;
-    }
-    
-    .stTextInput input, .stTextArea textarea {
-        background-color: rgba(15, 23, 42, 0.95) !important;
-        border: 1px solid rgba(255, 255, 255, 0.2) !important;
-        border-radius: 12px !important;
-        color: #ffffff !important;
-        font-size: 0.98rem !important;
-        font-weight: 500 !important;
-    }
-    
-    .stTextInput input::placeholder, .stTextArea textarea::placeholder {
-        color: #94a3b8 !important;
-    }
-
-    /* Selectbox Dropdown Menu Contrast */
-    div[data-baseweb="select"] {
-        background-color: rgba(15, 23, 42, 0.95) !important;
-        border-radius: 12px !important;
-    }
-    
-    div[data-baseweb="select"] * {
-        color: #ffffff !important;
-    }
-    
-    div[data-baseweb="popover"], div[data-baseweb="menu"] {
-        background-color: #0f172a !important;
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
-    }
-    
-    li[data-baseweb="menu-item"] * {
-        color: #ffffff !important;
-    }
-
-    /* Expander Styling & High Contrast */
-    div[data-testid="stExpander"] {
-        background: rgba(15, 23, 42, 0.7) !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        border-radius: 14px !important;
-        margin: 12px 0 !important;
-    }
-    
-    div[data-testid="stExpander"] summary {
-        color: #ffffff !important;
-        font-weight: 700 !important;
-        font-size: 1.02rem !important;
-    }
-    
-    div[data-testid="stExpander"] summary p, div[data-testid="stExpander"] summary span {
-        color: #ffffff !important;
-        font-weight: 700 !important;
-    }
-
-    /* Metrics Styling */
-    div[data-testid="stMetricLabel"] {
-        color: #94a3b8 !important;
-        font-size: 0.9rem !important;
-        font-weight: 600 !important;
-    }
-    
-    div[data-testid="stMetricValue"] {
-        color: #ffffff !important;
-        font-family: 'Outfit', sans-serif !important;
-        font-size: 1.8rem !important;
-        font-weight: 800 !important;
-    }
-
-    /* Hero Banner HUD */
-    .hero-banner {
-        background: linear-gradient(135deg, rgba(30, 27, 75, 0.75) 0%, rgba(15, 23, 42, 0.9) 50%, rgba(8, 47, 73, 0.75) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 20px;
-        padding: 28px 34px;
-        margin-bottom: 25px;
-        backdrop-filter: blur(20px);
-        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    /* Main Cinematic Hero Banner */
+    .hero-hud {
+        background: linear-gradient(135deg, rgba(20, 5, 8, 0.9) 0%, rgba(13, 13, 17, 0.95) 50%, rgba(5, 12, 28, 0.9) 100%);
+        border: 1px solid rgba(255, 30, 45, 0.35);
+        border-radius: 16px;
+        padding: 24px 30px;
+        margin-bottom: 24px;
         position: relative;
+        box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.8), 0 0 20px rgba(229, 9, 20, 0.15);
+        overflow: hidden;
     }
-    
-    .hero-banner::before {
+
+    .hero-hud::before {
         content: '';
         position: absolute;
         top: 0;
         left: 0;
         right: 0;
         height: 3px;
-        background: linear-gradient(90deg, #6366f1, #38bdf8, #ec4899);
-        border-radius: 20px 20px 0 0;
+        background: linear-gradient(90deg, var(--red-bright), var(--blue-accent), var(--red-bright));
+        box-shadow: 0 0 12px var(--red-bright);
     }
 
-    .hero-title {
-        font-family: 'Outfit', sans-serif;
-        font-size: 2.5rem;
+    .hero-header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .telemetry-tag {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #38bdf8 !important;
+        letter-spacing: 0.12em;
+    }
+
+    .online-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ade80 !important;
+        border: 1px solid rgba(74, 222, 128, 0.4);
+        padding: 4px 12px;
+        border-radius: 100px;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.72rem;
         font-weight: 800;
-        letter-spacing: -0.02em;
-        color: #ffffff !important;
-        margin-bottom: 6px;
+        box-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
     }
-    
-    .hero-tagline {
-        font-size: 1.08rem;
-        color: #e2e8f0 !important;
-        font-weight: 400;
-        line-height: 1.6;
-    }
-    
-    .status-dot {
-        display: inline-block;
-        width: 10px;
-        height: 10px;
+
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
         border-radius: 50%;
         background-color: #22c55e;
-        box-shadow: 0 0 12px #22c55e;
-        margin-right: 6px;
-        animation: pulse 2s infinite;
-    }
-    
-    @keyframes pulse {
-        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
-        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        box-shadow: 0 0 8px #22c55e;
+        animation: radarPulse 1.8s infinite;
     }
 
-    /* Badges & Pills */
-    .sleek-badge {
-        display: inline-flex;
+    @keyframes radarPulse {
+        0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+        70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+        100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .hero-hud-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 2.3rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #ffffff 0%, #ff4d5a 50%, #60a5fa 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 6px;
+    }
+
+    .hero-hud-sub {
+        color: var(--text-muted) !important;
+        font-size: 0.98rem;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    /* Web Divider Graphic */
+    .web-divider {
+        display: flex;
         align-items: center;
-        background: rgba(99, 102, 241, 0.2);
-        color: #c7d2fe !important;
-        border: 1px solid rgba(165, 180, 252, 0.4);
-        padding: 6px 14px;
-        border-radius: 100px;
+        justify-content: center;
+        gap: 15px;
+        margin: 18px 0;
+        color: rgba(255, 30, 45, 0.4);
         font-size: 0.85rem;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-    }
-    
-    .skill-pill {
-        display: inline-flex;
-        align-items: center;
-        background: rgba(15, 23, 42, 0.9);
-        color: #38bdf8 !important;
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        padding: 7px 16px;
-        border-radius: 12px;
-        font-size: 0.88rem;
-        font-weight: 700;
-        margin: 4px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        letter-spacing: 0.2em;
     }
 
-    /* Question HUD Card */
+    .web-line {
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 30, 45, 0.5), transparent);
+    }
+
+    /* Question HUD Container */
     .hud-question-card {
-        background: linear-gradient(135deg, rgba(20, 27, 45, 0.95) 0%, rgba(13, 17, 28, 0.98) 100%);
-        border: 1px solid rgba(139, 92, 246, 0.45);
-        border-radius: 18px;
-        padding: 26px 30px;
-        margin: 20px 0;
+        background: linear-gradient(135deg, rgba(18, 14, 22, 0.95) 0%, rgba(10, 12, 18, 0.98) 100%);
+        border: 1px solid rgba(255, 30, 45, 0.45);
+        border-left: 5px solid var(--red-bright);
+        border-radius: 14px;
+        padding: 22px 26px;
+        margin: 18px 0;
         position: relative;
-        box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.6), 0 0 25px rgba(139, 92, 246, 0.2);
+        box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.7), 0 0 25px rgba(229, 9, 20, 0.15);
+        transition: all 0.3s ease;
     }
 
-    .hud-question-card::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 20px;
-        bottom: 20px;
-        width: 5px;
-        background: linear-gradient(180deg, #8b5cf6, #38bdf8);
-        border-radius: 0 4px 4px 0;
+    .hud-question-card:hover {
+        border-color: var(--red-bright);
+        box-shadow: 0 12px 35px -5px rgba(229, 9, 20, 0.25);
     }
 
     .round-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .round-badge {
+        background: linear-gradient(135deg, var(--red-primary), var(--red-dark));
+        color: #ffffff !important;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        padding: 4px 10px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .category-tag {
+        color: var(--blue-accent) !important;
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+    .hud-question-text {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.28rem;
+        font-weight: 700;
+        color: #ffffff !important;
+        line-height: 1.5;
+        margin: 10px 0;
+    }
+
+    .hud-anchor-box {
+        background: rgba(13, 13, 17, 0.8);
+        border: 1px dashed rgba(22, 119, 255, 0.35);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 0.88rem;
+        color: #cbd5e1 !important;
+        margin-top: 12px;
+    }
+
+    /* Holographic Avatar with Rotating Rings */
+    .holo-avatar-container {
         display: flex;
         align-items: center;
         gap: 12px;
         margin-bottom: 12px;
     }
 
-    .round-pill {
-        background: linear-gradient(135deg, #6366f1, #8b5cf6);
-        color: #ffffff !important;
-        font-size: 0.8rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        padding: 4px 12px;
-        border-radius: 6px;
-    }
-
-    .category-text {
-        color: #cbd5e1 !important;
-        font-size: 0.9rem;
-        font-weight: 600;
-    }
-
-    .hud-question-title {
-        font-family: 'Outfit', sans-serif;
-        font-size: 1.4rem;
-        font-weight: 700;
-        color: #ffffff !important;
-        line-height: 1.5;
-        margin: 12px 0;
-    }
-
-    .hud-anchor-tip {
-        background: rgba(30, 41, 59, 0.7);
-        border: 1px dashed rgba(255, 255, 255, 0.25);
-        border-radius: 10px;
-        padding: 12px 16px;
-        font-size: 0.92rem;
-        color: #f1f5f9 !important;
-        margin-top: 14px;
-    }
-
-    /* Live Audio Wave Graphic */
-    .audio-waves {
-        display: inline-flex;
+    .holo-ring {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        border-top-color: var(--red-bright);
+        border-bottom-color: var(--blue-accent);
+        position: relative;
+        display: flex;
         align-items: center;
-        gap: 3px;
-        height: 16px;
-        margin-left: 8px;
-    }
-    .audio-bar {
-        width: 3px;
-        background: #38bdf8;
-        border-radius: 3px;
-        animation: wave 1.2s ease-in-out infinite alternate;
-    }
-    .audio-bar:nth-child(1) { height: 6px; animation-delay: 0.1s; }
-    .audio-bar:nth-child(2) { height: 14px; animation-delay: 0.3s; }
-    .audio-bar:nth-child(3) { height: 9px; animation-delay: 0.2s; }
-    .audio-bar:nth-child(4) { height: 16px; animation-delay: 0.4s; }
-    .audio-bar:nth-child(5) { height: 8px; animation-delay: 0.15s; }
-
-    @keyframes wave {
-        0% { height: 4px; }
-        100% { height: 16px; }
+        justify-content: center;
+        animation: spinHolo 3s linear infinite;
+        box-shadow: 0 0 12px var(--red-glow), 0 0 12px var(--blue-glow);
     }
 
-    /* Feedback HUD Cards */
-    .eval-card {
-        background: rgba(17, 24, 39, 0.9);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 16px;
-        padding: 22px;
-        margin: 16px 0;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    .holo-core {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ffffff 0%, var(--red-bright) 100%);
+        box-shadow: 0 0 8px #ffffff;
     }
-    
-    .score-dial {
-        font-family: 'Outfit', sans-serif;
-        font-size: 1.4rem;
-        font-weight: 800;
+
+    @keyframes spinHolo {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Futuristic Evaluation Card */
+    .eval-hud-card {
+        background: rgba(13, 13, 18, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 14px 0;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .score-meter {
+        font-family: 'Orbitron', monospace;
+        font-size: 1.35rem;
+        font-weight: 900;
         padding: 6px 18px;
-        border-radius: 10px;
+        border-radius: 8px;
         display: inline-block;
-        letter-spacing: -0.01em;
+        letter-spacing: 0.05em;
     }
-    
-    .score-dial-green {
-        background: rgba(34, 197, 94, 0.2);
+
+    .score-green {
+        background: rgba(34, 197, 94, 0.18);
         color: #4ade80 !important;
         border: 1px solid rgba(34, 197, 94, 0.5);
-        box-shadow: 0 0 20px rgba(34, 197, 94, 0.25);
+        box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
     }
-    
-    .score-dial-yellow {
-        background: rgba(234, 179, 8, 0.2);
+
+    .score-yellow {
+        background: rgba(234, 179, 8, 0.18);
         color: #facc15 !important;
         border: 1px solid rgba(234, 179, 8, 0.5);
-        box-shadow: 0 0 20px rgba(234, 179, 8, 0.25);
-    }
-    
-    .score-dial-red {
-        background: rgba(239, 68, 68, 0.2);
-        color: #f87171 !important;
-        border: 1px solid rgba(239, 68, 68, 0.5);
-        box-shadow: 0 0 20px rgba(239, 68, 68, 0.25);
+        box-shadow: 0 0 15px rgba(234, 179, 8, 0.3);
     }
 
-    .star-tip-box {
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.1) 100%);
-        border: 1px solid rgba(245, 158, 11, 0.4);
-        border-radius: 12px;
-        padding: 16px 20px;
+    .score-red {
+        background: rgba(229, 9, 20, 0.2);
+        color: #ff4d5a !important;
+        border: 1px solid rgba(229, 9, 20, 0.5);
+        box-shadow: 0 0 15px rgba(229, 9, 20, 0.35);
+    }
+
+    .star-strategy-box {
+        background: linear-gradient(135deg, rgba(229, 9, 20, 0.1) 0%, rgba(22, 119, 255, 0.08) 100%);
+        border: 1px solid rgba(255, 30, 45, 0.35);
+        border-radius: 10px;
+        padding: 14px 18px;
         margin-top: 14px;
+        color: #fecdd3 !important;
     }
 
-    /* Bento Grid Project Card */
-    .bento-card {
-        background: rgba(17, 24, 39, 0.85);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+    /* Bento Grid / Skill Pills */
+    .spider-pill {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(18, 18, 26, 0.85);
+        color: #f5f5f5 !important;
+        border: 1px solid rgba(255, 30, 45, 0.3);
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin: 4px;
+        transition: all 0.25s ease;
+    }
+
+    .spider-pill:hover {
+        border-color: var(--blue-accent);
+        background: rgba(22, 119, 255, 0.2);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 14px var(--blue-glow);
+    }
+
+    .bento-hud-card {
+        background: rgba(13, 13, 18, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 14px;
         padding: 20px 24px;
         margin-bottom: 14px;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        transition: all 0.25s ease;
     }
 
-    /* RAG Citation Bubble */
-    .citation-bubble {
-        background: rgba(30, 41, 59, 0.8);
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        border-left: 4px solid #38bdf8;
-        padding: 12px 18px;
+    .bento-hud-card:hover {
+        border-color: rgba(229, 9, 20, 0.4);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    /* RAG Citation Card */
+    .source-hud-pill {
+        background: rgba(13, 17, 28, 0.85);
+        border: 1px solid rgba(22, 119, 255, 0.35);
+        border-left: 4px solid var(--blue-accent);
+        padding: 12px 16px;
         margin: 8px 0;
         border-radius: 0 10px 10px 0;
-        font-size: 0.92rem;
-        color: #f1f5f9 !important;
+        font-size: 0.9rem;
+        color: #e2e8f0 !important;
+        transition: all 0.2s ease;
     }
 
-    /* Button Contrast */
+    .source-hud-pill:hover {
+        border-color: var(--blue-accent);
+        background: rgba(22, 119, 255, 0.15);
+        transform: translateX(4px);
+    }
+
+    /* Futuristic Buttons */
     .stButton>button {
-        font-family: 'Outfit', sans-serif !important;
+        font-family: 'Orbitron', sans-serif !important;
+        font-weight: 800 !important;
+        font-size: 0.88rem !important;
+        letter-spacing: 0.08em !important;
+        border-radius: 8px !important;
+        padding: 10px 24px !important;
+        background: linear-gradient(135deg, var(--red-primary) 0%, var(--red-dark) 100%) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 30, 45, 0.5) !important;
+        box-shadow: 0 4px 20px rgba(229, 9, 20, 0.35) !important;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+
+    .stButton>button:hover {
+        transform: scale(1.03) !important;
+        border-color: var(--red-bright) !important;
+        box-shadow: 0 6px 25px rgba(255, 30, 45, 0.6) !important;
+    }
+
+    .stButton>button:active {
+        transform: scale(0.97) !important;
+    }
+
+    /* Tabs Styling */
+    button[data-baseweb="tab"] {
+        background-color: rgba(15, 15, 22, 0.6) !important;
+        border-radius: 8px 8px 0 0 !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        padding: 10px 18px !important;
+        margin-right: 6px !important;
+    }
+
+    button[data-baseweb="tab"] p {
+        font-family: 'Orbitron', sans-serif !important;
+        font-size: 0.82rem !important;
         font-weight: 700 !important;
-        font-size: 1rem !important;
-        border-radius: 12px !important;
+        color: #94a3b8 !important;
+        letter-spacing: 0.05em;
+    }
+
+    button[data-baseweb="tab"][aria-selected="true"] {
+        background: rgba(229, 9, 20, 0.2) !important;
+        border-color: var(--red-bright) !important;
+        border-bottom: 3px solid var(--red-bright) !important;
+    }
+
+    button[data-baseweb="tab"][aria-selected="true"] p {
         color: #ffffff !important;
     }
+
+    /* Inputs & Textareas */
+    .stTextInput input, .stTextArea textarea {
+        background-color: rgba(10, 10, 15, 0.95) !important;
+        border: 1px solid rgba(255, 30, 45, 0.3) !important;
+        border-radius: 8px !important;
+        color: #ffffff !important;
+        font-family: 'Space Grotesk', sans-serif !important;
+    }
+
+    .stTextInput input:focus, .stTextArea textarea:focus {
+        border-color: var(--red-bright) !important;
+        box-shadow: 0 0 0 3px rgba(255, 30, 45, 0.25) !important;
+    }
+
+    /* Expanders */
+    div[data-testid="stExpander"] {
+        background: rgba(13, 13, 18, 0.8) !important;
+        border: 1px solid rgba(255, 30, 45, 0.25) !important;
+        border-radius: 10px !important;
+        margin: 10px 0 !important;
+    }
 </style>
+
+<!-- Animated Spider-Web HTML5 Canvas Background -->
+<canvas id="spider-canvas"></canvas>
+<script>
+    (function() {
+        const canvas = document.getElementById('spider-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const numNodes = Math.min(38, Math.floor(width / 35));
+        const nodes = [];
+
+        for (let i = 0; i < numNodes; i++) {
+            nodes.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random() - 0.5) * 0.4,
+                vy: (Math.random() - 0.5) * 0.4,
+                radius: Math.random() * 1.8 + 1,
+                color: Math.random() > 0.4 ? '#E50914' : '#1677FF'
+            });
+        }
+
+        let mouse = { x: null, y: null };
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Draw Web Connections
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 130) {
+                        ctx.beginPath();
+                        ctx.moveTo(nodes[i].x, nodes[i].y);
+                        ctx.lineTo(nodes[j].x, nodes[j].y);
+                        const alpha = (1 - dist / 130) * 0.25;
+                        ctx.strokeStyle = `rgba(229, 9, 20, ${alpha})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                }
+
+                // Connect to Mouse Cursor (Web-shoot effect trail)
+                if (mouse.x !== null) {
+                    const mdx = nodes[i].x - mouse.x;
+                    const mdy = nodes[i].y - mouse.y;
+                    const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+
+                    if (mdist < 140) {
+                        ctx.beginPath();
+                        ctx.moveTo(nodes[i].x, nodes[i].y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        const malpha = (1 - mdist / 140) * 0.35;
+                        ctx.strokeStyle = `rgba(22, 119, 255, ${malpha})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+
+                // Update node position
+                nodes[i].x += nodes[i].vx;
+                nodes[i].y += nodes[i].vy;
+
+                if (nodes[i].x < 0 || nodes[i].x > width) nodes[i].vx *= -1;
+                if (nodes[i].y < 0 || nodes[i].y > height) nodes[i].vy *= -1;
+
+                // Draw Node Point
+                ctx.beginPath();
+                ctx.arc(nodes[i].x, nodes[i].y, nodes[i].radius, 0, Math.PI * 2);
+                ctx.fillStyle = nodes[i].color;
+                ctx.shadowBlur = 6;
+                ctx.shadowColor = nodes[i].color;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    })();
+</script>
 """
-st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+st.markdown(SPIDER_THEME_CSS, unsafe_allow_html=True)
 
 
 # Initialize Session State
@@ -464,20 +606,24 @@ init_session_state()
 
 
 def main():
-    # Sidebar Setup
+    # Sidebar Spider Lab HUD
     with st.sidebar:
         st.markdown(
             """
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
-                <span style="font-size: 1.8rem;">⚡</span>
+                <div class="holo-ring" style="width: 32px; height: 32px;">
+                    <div class="holo-core" style="width: 10px; height: 10px;"></div>
+                </div>
                 <div>
-                    <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800;">AI Engine</h3>
-                    <p style="margin: 0; font-size: 0.75rem; color: #94a3b8;">Gemini 2.5 + FAISS Vector</p>
+                    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; font-family: 'Orbitron', sans-serif;">SPIDER-NET</h3>
+                    <p style="margin: 0; font-size: 0.72rem; color: #38bdf8; font-family: 'Space Grotesk', sans-serif;">RAG KNOWLEDGE CORE</p>
                 </div>
             </div>
             """,
             unsafe_allow_html=True
         )
+
+        st.markdown("#### ⚡ NEURAL CORE // API")
 
         # API Key Section
         env_key = get_active_api_key()
@@ -490,22 +636,22 @@ def main():
         )
 
         # Demo Mode Toggle
-        demo_mode = st.toggle("🧪 Demo Mode (No Key Needed)", value=False, help="Test the app immediately with built-in heuristic parsing and simulation without an API key.")
+        demo_mode = st.toggle("🧪 DEMO PROTOCOL (No Key Required)", value=False, help="Engage instant offline neural simulation without an API key.")
 
         if user_key and user_key.strip():
             st.session_state.custom_api_key = user_key.strip()
-            st.markdown('<div class="sleek-badge"><span class="status-dot"></span> Gemini Connected</div>', unsafe_allow_html=True)
+            st.markdown('<div class="online-indicator"><span class="pulse-dot"></span> GEMINI LINK ACTIVE</div>', unsafe_allow_html=True)
         elif demo_mode:
-            st.markdown('<div class="sleek-badge" style="color: #38bdf8; border-color: #0284c7;"><span class="status-dot" style="background: #38bdf8; box-shadow: 0 0 10px #38bdf8;"></span> Demo Mode Active</div>', unsafe_allow_html=True)
+            st.markdown('<div class="online-indicator" style="border-color: #38bdf8; color: #38bdf8;"><span class="pulse-dot" style="background: #38bdf8;"></span> SIMULATION ACTIVE</div>', unsafe_allow_html=True)
         else:
-            st.warning("⚠️ Enter Gemini Key or enable Demo Mode above.")
-            st.markdown("[🔑 Get Free Gemini Key in 30s](https://aistudio.google.com/app/apikey)")
+            st.warning("⚠️ Connect Gemini Key or engage DEMO PROTOCOL above.")
+            st.markdown("[🔑 Get Free API Key](https://aistudio.google.com/app/apikey)")
 
         st.markdown("---")
-        st.markdown("#### 🎯 Role & Interview Persona")
+        st.markdown("#### 🎯 MISSION PARAMETERS")
         
         target_role = st.selectbox(
-            "Target Role",
+            "Target Discipline",
             [
                 "Full Stack Developer",
                 "Backend Engineer (Python / Go / Java)",
@@ -519,13 +665,13 @@ def main():
         )
         
         difficulty = st.select_slider(
-            "Target Seniority / Bar",
+            "Combat / Difficulty Level",
             options=["Entry-Level / Intern", "Junior (1-2 yrs)", "Mid-Level (3-5 yrs)", "Senior (5+ yrs)", "Staff / FAANG Bar Raiser"],
             value="Mid-Level (3-5 yrs)"
         )
         
         interview_tone = st.selectbox(
-            "Interviewer Persona",
+            "Interviewer Protocol",
             [
                 "Constructive & Encouraging Mentor",
                 "Rigorous FAANG Technical Bar Raiser",
@@ -536,18 +682,18 @@ def main():
         )
 
         st.markdown("---")
-        st.markdown("#### 📄 Resume Intake")
+        st.markdown("#### 📄 DOCUMENT VAULT // INTAKE")
         uploaded_file = st.file_uploader(
-            "Upload Resume (PDF)",
+            "Upload Target PDF Resume",
             type=["pdf"],
-            help="Upload your latest PDF resume to begin adaptive mock interviewing."
+            help="Upload your latest PDF resume to formulate adaptive interview rounds."
         )
 
         col_proc, col_rst = st.columns(2)
         with col_proc:
-            process_btn = st.button("🚀 Start", type="primary", use_container_width=True)
+            process_btn = st.button("CONNECT ➤", type="primary", use_container_width=True)
         with col_rst:
-            reset_btn = st.button("🔄 Reset", use_container_width=True)
+            reset_btn = st.button("RESET ↺", use_container_width=True)
 
         if reset_btn:
             for k in list(st.session_state.keys()):
@@ -556,7 +702,7 @@ def main():
             st.rerun()
 
         st.markdown("---")
-        st.caption("AI-Powered Interview Bar Raiser • Built with Google Gemini & FAISS")
+        st.caption("AI-QA // SPIDER-NET KNOWLEDGE ENGINE • FAISS + GEMINI 2.5")
 
     # Main Hero Stage
     active_key = st.session_state.custom_api_key or env_key
@@ -564,20 +710,17 @@ def main():
 
     st.markdown(
         f"""
-        <div class="hero-banner">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
-                <div>
-                    <div class="hero-title">⚡ AI Resume Interviewer & RAG Bar Raiser</div>
-                    <div class="hero-tagline">
-                        Real-time adaptive technical mock interviews tailored to your actual projects, 
-                        instant STAR-framework evaluation, and grounded document intelligence.
-                    </div>
-                </div>
-                <div>
-                    <span class="sleek-badge" style="background: rgba(30,41,59,0.8); border-color: rgba(255,255,255,0.15);">
-                        <span class="status-dot"></span> Ready for Interview
-                    </span>
-                </div>
+        <div class="hero-hud">
+            <div class="hero-header-top">
+                <span class="telemetry-tag">AI-QA // SPIDER WEB PROTOCOL v2.5</span>
+                <span class="online-indicator">
+                    <span class="pulse-dot"></span> SYSTEM ONLINE
+                </span>
+            </div>
+            <div class="hero-hud-title">AI KNOWLEDGE & BAR RAISER SYSTEM</div>
+            <div class="hero-hud-sub">
+                Spider-Net high-speed neural RAG engine: Adaptive project-grounded technical mock interviews, 
+                real-time STAR rubric telemetry, and sub-millisecond document intelligence.
             </div>
         </div>
         """,
@@ -587,14 +730,14 @@ def main():
     # Process Uploaded PDF
     if process_btn:
         if not uploaded_file:
-            st.error("❌ Please upload a PDF resume file first.")
+            st.error("❌ Target document required. Please upload a PDF resume in the sidebar.")
             return
 
         if not allow_execution:
-            st.error("❌ Please provide a Gemini API Key in the sidebar or turn on **🧪 Demo Mode**.")
+            st.error("❌ Provide a Gemini API Key or activate DEMO PROTOCOL in the sidebar.")
             return
 
-        with st.spinner("⚡ Extracting text, building FAISS vector embeddings, and tailoring interview rounds..."):
+        with st.spinner("🕸️ SHOOTING WEBS: Parsing pages, constructing FAISS vector matrix, and generating round protocols..."):
             try:
                 # 1. Extract Text
                 docs = extract_text_from_pdf(uploaded_file)
@@ -628,18 +771,18 @@ def main():
                 st.session_state.interview_completed = False
                 st.session_state.resume_processed = True
 
-                st.success("✨ Resume parsed & indexed! Your interview session is active.")
+                st.success("🕸️ SPIDER-NET LINK ESTABLISHED: Document indexed. Ready for mock interview.")
                 st.rerun()
 
             except Exception as e:
-                st.error(f"Error processing resume: {str(e)}")
+                st.error(f"Error initializing knowledge matrix: {str(e)}")
 
     # Main Navigation Tabs
     tab_interview, tab_profile, tab_rag, tab_scorecard = st.tabs([
-        "🎙️ Live Mock Interview",
-        "📊 Resume Intelligence",
-        "💬 Document Q&A (RAG)",
-        "📋 Candidate Scorecard"
+        "🎙️ LIVE MOCK INTERVIEW",
+        "📊 NEURAL RESUME MAP",
+        "💬 SPIDER-NET RAG Q&A",
+        "📋 MISSION SCORECARD"
     ])
 
     # -------------------------------------------------------------
@@ -649,11 +792,11 @@ def main():
         if not st.session_state.resume_processed:
             st.markdown(
                 """
-                <div style="background: rgba(15,23,42,0.6); border: 1px dashed rgba(255,255,255,0.15); border-radius: 16px; padding: 40px 30px; text-align: center; margin-top: 10px;">
-                    <span style="font-size: 3rem;">📄</span>
-                    <h3 style="margin-top: 15px; font-weight: 700;">No Resume Uploaded Yet</h3>
-                    <p style="color: #94a3b8; max-width: 500px; margin: 0 auto 20px auto;">
-                        Upload your PDF resume in the sidebar and click <b>"🚀 Start"</b> to let Gemini formulate challenging, project-specific interview rounds.
+                <div style="background: rgba(13,13,17,0.7); border: 1px dashed rgba(255,30,45,0.3); border-radius: 14px; padding: 40px 30px; text-align: center; margin-top: 10px;">
+                    <div style="font-size: 2.8rem; margin-bottom: 10px;">🕸️</div>
+                    <h3 style="font-family: 'Orbitron', sans-serif; color: #ffffff;">STANDBY // NO DOCUMENT ATTACHED</h3>
+                    <p style="color: #94a3b8; max-width: 480px; margin: 0 auto 15px auto; font-family: 'Space Grotesk', sans-serif;">
+                        Upload a PDF resume in the sidebar and press <b>"CONNECT ➤"</b> to initialize your tailored technical interview protocol.
                     </p>
                 </div>
                 """,
@@ -667,7 +810,7 @@ def main():
 
         # Progress bar
         progress_val = min(1.0, float(curr_idx) / float(total_q)) if total_q > 0 else 0.0
-        st.progress(progress_val, text=f"Interview Progress: Round {min(curr_idx + 1, total_q)} of {total_q}")
+        st.progress(progress_val, text=f"COMBAT PROTOCOL: Round {min(curr_idx + 1, total_q)} of {total_q}")
 
         # Active Interview State
         if curr_idx < total_q and not st.session_state.interview_completed:
@@ -677,20 +820,18 @@ def main():
             st.markdown(
                 f"""
                 <div class="hud-question-card">
-                    <div class="round-meta">
-                        <span class="round-pill">{curr_q.get('round', f'Round {curr_idx+1}')}</span>
-                        <span class="category-text">🎯 {curr_q.get('category', 'Technical Mastery')}</span>
-                        <span class="audio-waves">
-                            <span class="audio-bar"></span>
-                            <span class="audio-bar"></span>
-                            <span class="audio-bar"></span>
-                            <span class="audio-bar"></span>
-                            <span class="audio-bar"></span>
-                        </span>
+                    <div class="holo-avatar-container">
+                        <div class="holo-ring">
+                            <div class="holo-core"></div>
+                        </div>
+                        <div class="round-meta">
+                            <span class="round-badge">{curr_q.get('round', f'Round {curr_idx+1}')}</span>
+                            <span class="category-tag">🎯 {curr_q.get('category', 'Technical Mastery')}</span>
+                        </div>
                     </div>
-                    <div class="hud-question-title">"{curr_q.get('question')}"</div>
-                    <div class="hud-anchor-tip">
-                        📌 <b>Resume Claim Verified:</b> {curr_q.get('resume_anchor', 'Stated project & skill claims')}
+                    <div class="hud-question-text">"{curr_q.get('question')}"</div>
+                    <div class="hud-anchor-box">
+                        📌 <b>VERIFIED RESUME ANCHOR:</b> {curr_q.get('resume_anchor', 'Candidate project & technical stack claims')}
                     </div>
                 </div>
                 """,
@@ -700,27 +841,26 @@ def main():
             # Answer Form
             with st.form(key=f"answer_form_{curr_idx}"):
                 user_answer = st.text_area(
-                    "Your Answer:",
-                    height=150,
-                    placeholder="Structure your answer clearly: Explain the context, your specific technical contribution, trade-offs made, and business/performance impact...",
+                    "Your Tactical Response:",
+                    height=140,
+                    placeholder="Articulate your solution clearly: Frame the context, your exact technical architecture, trade-offs analyzed, and quantified results...",
                     key=f"user_ans_input_{curr_idx}"
                 )
                 
                 col_sub, col_skp = st.columns([4, 1])
                 with col_sub:
-                    submit_ans = st.form_submit_button("Submit Response 🚀", type="primary", use_container_width=True)
+                    submit_ans = st.form_submit_button("TRANSMIT ANSWER ➤", type="primary", use_container_width=True)
                 with col_skp:
-                    skip_ans = st.form_submit_button("Skip Round ⏩", use_container_width=True)
+                    skip_ans = st.form_submit_button("SKIP ROUND ⏩", use_container_width=True)
 
             if submit_ans:
                 if not user_answer.strip():
-                    st.warning("Please enter your answer or click Skip.")
+                    st.warning("Please type your response or skip.")
                 elif not allow_execution:
-                    st.error("Please provide a Gemini API Key in the sidebar or enable Demo Mode.")
+                    st.error("Please connect your API Key or enable Demo Protocol in the sidebar.")
                 else:
-                    with st.spinner("🤖 Evaluating your response using STAR rubric & resume grounding..."):
+                    with st.spinner("🕷️ ANALYZING RESPONSE: Scanning STAR telemetry and validating claims..."):
                         try:
-                            # Use RAG to get relevant context from resume for this question
                             relevant_chunks = []
                             if st.session_state.vector_store:
                                 relevant_chunks = st.session_state.vector_store.similarity_search(curr_q.get("question", ""), k=3)
@@ -736,21 +876,19 @@ def main():
                                 api_key=active_key
                             )
 
-                            # Save to history
                             st.session_state.interview_history.append({
                                 "question_data": curr_q,
                                 "user_answer": user_answer,
                                 "evaluation": eval_res
                             })
 
-                            # Advance question index
                             st.session_state.current_question_idx += 1
                             if st.session_state.current_question_idx >= total_q:
                                 st.session_state.interview_completed = True
                             st.rerun()
 
                         except Exception as e:
-                            st.error(f"Error during evaluation: {str(e)}")
+                            st.error(f"Error during neural evaluation: {str(e)}")
 
             if skip_ans:
                 st.session_state.interview_history.append({
@@ -759,11 +897,11 @@ def main():
                     "evaluation": {
                         "score": 0.0,
                         "rating": "No Hire",
-                        "verdict_summary": "Round skipped without answer.",
+                        "verdict_summary": "Round skipped without candidate response.",
                         "strengths": [],
-                        "areas_for_improvement": ["Candidate opted to skip."],
-                        "ideal_answer_tip": curr_q.get("evaluation_criteria", "Address the question directly with technical examples."),
-                        "interviewer_reaction": "Understood. Moving forward."
+                        "areas_for_improvement": ["Candidate opted to pass on this question."],
+                        "ideal_answer_tip": curr_q.get("evaluation_criteria", "Provide technical depth and architecture rationale."),
+                        "interviewer_reaction": "Protocol logged. Moving to next topic."
                     }
                 })
                 st.session_state.current_question_idx += 1
@@ -772,8 +910,8 @@ def main():
                 st.rerun()
 
         else:
-            st.success("🎉 **Interview Complete!** All rounds concluded. View your detailed report in the **Candidate Scorecard** tab.")
-            if st.button("🔄 Retake Interview Session"):
+            st.success("🎉 **MISSION COMPLETE!** All interview protocols finished. Review your telemetry in the **MISSION SCORECARD** tab.")
+            if st.button("🔄 RESTART MISSION PROTOCOL"):
                 st.session_state.current_question_idx = 0
                 st.session_state.interview_history = []
                 st.session_state.interview_completed = False
@@ -781,25 +919,35 @@ def main():
 
         # Display Completed Rounds with Real-time STAR Feedback
         if st.session_state.interview_history:
-            st.markdown("### 💬 Completed Rounds & STAR Evaluation")
+            st.markdown(
+                """
+                <div class="web-divider">
+                    <div class="web-line"></div>
+                    <span>◉ COMPLETED PROTOCOLS // TELEMETRY</span>
+                    <div class="web-line"></div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
             for item in reversed(st.session_state.interview_history):
                 q_info = item["question_data"]
                 u_ans = item["user_answer"]
                 eval_data = item["evaluation"]
                 score = eval_data.get("score", 0.0)
 
-                score_class = "score-dial-green" if score >= 8.0 else ("score-dial-yellow" if score >= 6.0 else "score-dial-red")
+                score_class = "score-green" if score >= 8.0 else ("score-yellow" if score >= 6.0 else "score-red")
 
-                with st.expander(f"📍 {q_info.get('round', 'Round')} — Score: {score}/10 ({eval_data.get('rating', 'Hire')})", expanded=True):
+                with st.expander(f"📍 {q_info.get('round', 'Round')} — SCORE: {score}/10 ({eval_data.get('rating', 'Hire')})", expanded=True):
                     st.markdown(f"**Interviewer:** *\"{q_info.get('question')}\"*")
-                    st.markdown(f"**Your Response:** *\"{u_ans}\"*")
+                    st.markdown(f"**Your Transmission:** *\"{u_ans}\"*")
                     
                     st.markdown(
                         f"""
-                        <div class="eval-card">
-                            <span class="score-dial {score_class}">{score} / 10 • {eval_data.get('rating', 'Hire')}</span>
-                            <p style="margin-top: 12px; color: #cbd5e1; font-size: 0.95rem;">
-                                <b>Verdict:</b> {eval_data.get('verdict_summary', '')}
+                        <div class="eval-hud-card">
+                            <span class="score-meter {score_class}">{score} / 10 • {eval_data.get('rating', 'Hire')}</span>
+                            <p style="margin-top: 10px; font-size: 0.95rem; color: #e2e8f0;">
+                                <b>Tactical Verdict:</b> {eval_data.get('verdict_summary', '')}
                             </p>
                         </div>
                         """,
@@ -808,20 +956,20 @@ def main():
 
                     col_str, col_imp = st.columns(2)
                     with col_str:
-                        st.markdown("##### ✅ Demonstrating Strengths:")
+                        st.markdown("##### ✅ Core Strengths Logged:")
                         for s in eval_data.get("strengths", []):
                             st.markdown(f"* {s}")
                     with col_imp:
-                        st.markdown("##### 💡 Opportunities for Improvement:")
+                        st.markdown("##### 💡 Critical Optimization Areas:")
                         for imp in eval_data.get("areas_for_improvement", []):
                             st.markdown(f"* {imp}")
 
                     if eval_data.get("ideal_answer_tip"):
                         st.markdown(
                             f"""
-                            <div class="star-tip-box">
-                                <span style="font-weight: 700; color: #f59e0b;">👑 Top 1% Candidate Strategy:</span><br>
-                                <span style="color: #fde68a; font-size: 0.92rem;">{eval_data.get('ideal_answer_tip')}</span>
+                            <div class="star-strategy-box">
+                                <span style="font-weight: 700; font-family: 'Orbitron', sans-serif;">👑 TOP 1% CANDIDATE BLUEPRINT:</span><br>
+                                <span style="font-size: 0.92rem;">{eval_data.get('ideal_answer_tip')}</span>
                             </div>
                             """,
                             unsafe_allow_html=True
@@ -832,7 +980,7 @@ def main():
     # -------------------------------------------------------------
     with tab_profile:
         if not st.session_state.resume_processed:
-            st.info("👈 Upload a resume in the sidebar to view candidate intelligence.")
+            st.info("👈 Upload and connect a resume in the sidebar to extract candidate intelligence.")
         else:
             prof = st.session_state.resume_profile or {}
             
@@ -840,13 +988,13 @@ def main():
             with col_l:
                 st.markdown(
                     f"""
-                    <div class="bento-card">
+                    <div class="bento-hud-card" style="border-left: 4px solid var(--red-bright);">
                         <h2 style="margin: 0; font-weight: 800;">👤 {prof.get('candidate_name', 'Candidate')}</h2>
-                        <p style="color: #a855f7; font-weight: 600; margin: 4px 0 14px 0;">{prof.get('headline', 'Software Engineer')}</p>
-                        <div style="font-size: 0.9rem; color: #94a3b8; line-height: 1.8;">
+                        <p style="font-weight: 600; margin: 4px 0 14px 0; color: #38bdf8; font-family: 'Space Grotesk', sans-serif;">{prof.get('headline', 'Software Engineer')}</p>
+                        <div style="font-size: 0.9rem; line-height: 1.8; color: #cbd5e1;">
                             <div>⏱️ <b>Experience:</b> {prof.get('years_of_experience', 'N/A')}</div>
                             <div>🎓 <b>Education:</b> {prof.get('education', 'N/A')}</div>
-                            <div>⚡ <b>Indexed Chunks:</b> {len(st.session_state.chunks)} vectors in FAISS</div>
+                            <div>🕸️ <b>FAISS Vectors:</b> {len(st.session_state.chunks)} indexed chunks</div>
                         </div>
                     </div>
                     """,
@@ -856,9 +1004,9 @@ def main():
             with col_r:
                 st.markdown(
                     f"""
-                    <div class="bento-card">
-                        <h4 style="margin: 0 0 10px 0; color: #38bdf8;">📝 Executive Summary</h4>
-                        <p style="color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; margin: 0;">
+                    <div class="bento-hud-card">
+                        <h4 style="margin: 0 0 10px 0; color: #ff4d5a;">📝 Executive Neural Summary</h4>
+                        <p style="font-size: 0.95rem; line-height: 1.6; margin: 0; color: #e2e8f0;">
                             {prof.get('summary', 'No summary available.')}
                         </p>
                     </div>
@@ -866,24 +1014,42 @@ def main():
                     unsafe_allow_html=True
                 )
 
-            st.markdown("---")
-            st.markdown("### 🛠️ Identified Technical & Core Competencies")
-            skills_html = "".join([f'<span class="skill-pill">{s}</span>' for s in prof.get("top_skills", [])])
+            st.markdown(
+                """
+                <div class="web-divider">
+                    <div class="web-line"></div>
+                    <span>🛠️ EXTRACTED COMPETENCIES & TECH MATRIX</span>
+                    <div class="web-line"></div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+            skills_html = "".join([f'<span class="spider-pill">🕸️ {s}</span>' for s in prof.get("top_skills", [])])
             st.markdown(f'<div>{skills_html}</div>', unsafe_allow_html=True)
 
-            st.markdown("---")
-            st.markdown("### 🚀 Project Impact Breakdown")
+            st.markdown(
+                """
+                <div class="web-divider">
+                    <div class="web-line"></div>
+                    <span>🚀 VERIFIED PROJECT IMPACT MATRIX</span>
+                    <div class="web-line"></div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
             for proj in prof.get("key_projects", []):
                 st.markdown(
                     f"""
-                    <div class="bento-card">
+                    <div class="bento-hud-card">
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
-                            <h4 style="margin: 0; color: #f8fafc;">• {proj.get('name', 'Project')}</h4>
-                            <span class="sleek-badge" style="background: rgba(56,189,248,0.15); border-color: rgba(56,189,248,0.3); color: #38bdf8;">
+                            <h4 style="margin: 0; color: #ffffff;">• {proj.get('name', 'Project')}</h4>
+                            <span class="spider-pill" style="border-color: #38bdf8; color: #38bdf8 !important;">
                                 {proj.get('tech_stack', 'Stack')}
                             </span>
                         </div>
-                        <p style="color: #94a3b8; font-size: 0.9rem; margin-top: 8px; margin-bottom: 0;">
+                        <p style="font-size: 0.9rem; margin-top: 8px; margin-bottom: 0; color: #94a3b8;">
                             <b>Impact:</b> {proj.get('impact', 'N/A')}
                         </p>
                     </div>
@@ -895,23 +1061,21 @@ def main():
     # TAB 3: DOCUMENT Q&A (RAG DEEP DIVE)
     # -------------------------------------------------------------
     with tab_rag:
-        st.markdown("### 💬 Grounded Resume Q&A (Anti-Hallucination RAG)")
-        st.caption("Ask anything about this candidate. Responses are strictly synthesized from retrieved FAISS vector chunks with exact page citations.")
+        st.markdown("### 💬 SPIDER-NET GROUNDED DOCUMENT Q&A")
+        st.caption("Ask arbitrary questions about this document. Grounded strictly with FAISS sub-millisecond retrieval & exact page citations.")
 
         if not st.session_state.resume_processed:
-            st.info("👈 Upload and process a resume in the sidebar first.")
+            st.info("👈 Upload and process a PDF in the sidebar first.")
         else:
-            query = st.chat_input("Ask a question about this resume (e.g. 'What backend frameworks and databases are used?')...")
+            query = st.chat_input("Ask about candidate architecture, tech stack, experience...")
             
             if query:
                 if not allow_execution:
-                    st.error("Please provide your Gemini API key in the sidebar or enable Demo Mode.")
+                    st.error("Please provide your Gemini API key in the sidebar or enable Demo Protocol.")
                 else:
-                    with st.spinner("🔎 Searching FAISS vector database & synthesizing answer..."):
+                    with st.spinner("🕸️ RETRIEVING CHUNKS: Scanning vector space & synthesizing grounded response..."):
                         try:
-                            # 1. Similarity Search via FAISS
                             retrieved = st.session_state.vector_store.similarity_search(query, k=4)
-                            # 2. Generate grounded answer
                             rag_res = generate_rag_answer(query, retrieved, api_key=active_key)
                             
                             st.session_state.qa_history.append({
@@ -920,50 +1084,48 @@ def main():
                                 "sources": rag_res["sources"]
                             })
                         except Exception as e:
-                            st.error(f"Error during retrieval: {str(e)}")
+                            st.error(f"Error during neural retrieval: {str(e)}")
 
             # Display RAG Chat History
             for item in reversed(st.session_state.qa_history):
                 with st.chat_message("user"):
                     st.write(item["query"])
-                with st.chat_message("assistant", avatar="⚡"):
+                with st.chat_message("assistant", avatar="🕸️"):
                     st.markdown(item["answer"])
                     if item.get("sources"):
-                        with st.expander("📚 Retrieved Source References (FAISS)", expanded=False):
+                        with st.expander("📚 RETRIEVED SOURCES // CITATION MATRIX", expanded=False):
                             for src in item["sources"]:
-                                st.markdown(f'<div class="citation-bubble">📑 {src}</div>', unsafe_allow_html=True)
+                                st.markdown(f'<div class="source-hud-pill">📄 {src}</div>', unsafe_allow_html=True)
 
     # -------------------------------------------------------------
     # TAB 4: INTERVIEW SCORECARD & FEEDBACK
     # -------------------------------------------------------------
     with tab_scorecard:
-        st.markdown("### 📋 Final Interview Scorecard & Hiring Recommendation")
+        st.markdown("### 📋 MISSION SCORECARD & PERFORMANCE TELEMETRY")
         
         if not st.session_state.interview_history:
-            st.info("No completed rounds yet. Submit answers in the **🎙️ Live Mock Interview** tab to generate your candidate scorecard.")
+            st.info("No mission protocols completed yet. Transmit answers in the **LIVE MOCK INTERVIEW** tab.")
         else:
             history = st.session_state.interview_history
             scores = [h["evaluation"].get("score", 0.0) for h in history if h["evaluation"].get("score") is not None]
             avg_score = round(sum(scores) / len(scores), 1) if scores else 0.0
 
-            overall_class = "score-dial-green" if avg_score >= 8.0 else ("score-dial-yellow" if avg_score >= 6.0 else "score-dial-red")
-            
-            recommendation = "Strong Hire (Top 10%)" if avg_score >= 8.5 else (
-                "Hire (Solid Competency)" if avg_score >= 7.0 else (
+            recommendation = "Strong Hire (Top 10% Talent)" if avg_score >= 8.5 else (
+                "Hire (Proven Technical Bar)" if avg_score >= 7.0 else (
                     "Lean Hire (Needs Practice in Specific Areas)" if avg_score >= 5.5 else "No Hire (Substantial Gaps)"
                 )
             )
 
             col_sc1, col_sc2, col_sc3 = st.columns(3)
             with col_sc1:
-                st.metric(label="Overall Candidate Score", value=f"{avg_score} / 10")
+                st.metric(label="Overall Tactical Score", value=f"{avg_score} / 10")
             with col_sc2:
-                st.metric(label="Rounds Evaluated", value=f"{len(history)} / {len(st.session_state.interview_questions)}")
+                st.metric(label="Protocols Evaluated", value=f"{len(history)} / {len(st.session_state.interview_questions)}")
             with col_sc3:
                 st.metric(label="Hiring Recommendation", value=recommendation)
 
             st.markdown("---")
-            st.markdown("#### Round-by-Round Breakdown")
+            st.markdown("#### Tactical Round-by-Round Log")
             
             table_data = []
             for h in history:
@@ -979,7 +1141,6 @@ def main():
 
             st.dataframe(table_data, use_container_width=True)
 
-            # Generate downloadable report
             report_text = f"# Candidate Mock Interview Performance Report\n\n"
             report_text += f"**Overall Score:** {avg_score} / 10\n"
             report_text += f"**Recommendation:** {recommendation}\n\n"
@@ -993,9 +1154,9 @@ def main():
                 report_text += f"**Top 1% Strategy:** {h['evaluation'].get('ideal_answer_tip')}\n\n"
 
             st.download_button(
-                "📥 Download Performance Report (Markdown)",
+                "📥 DOWNLOAD MISSION TELEMETRY REPORT (MD)",
                 data=report_text,
-                file_name="interview_performance_report.md",
+                file_name="mission_interview_report.md",
                 mime="text/markdown"
             )
 
