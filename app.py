@@ -24,60 +24,175 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# World-Class Sleek Dark Theme & Glassmorphic HUD CSS
+# World-Class Sleek Dark Theme & Glassmorphic HUD CSS with High-Contrast Typography
 CUSTOM_CSS = """
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
     
     :root {
-        --bg-main: #07090e;
-        --card-bg: rgba(15, 20, 32, 0.75);
-        --card-border: rgba(255, 255, 255, 0.08);
-        --accent-glow: rgba(99, 102, 241, 0.35);
+        --bg-main: #080b12;
+        --card-bg: rgba(17, 24, 39, 0.85);
+        --card-border: rgba(255, 255, 255, 0.12);
         --accent-cyan: #38bdf8;
         --accent-purple: #a855f7;
-        --accent-pink: #ec4899;
-        --text-primary: #f8fafc;
-        --text-secondary: #94a3b8;
+        --text-primary: #ffffff !important;
+        --text-secondary: #cbd5e1 !important;
+        --text-muted: #94a3b8 !important;
     }
 
-    /* Global Body & Background Mesh */
-    .stApp {
-        background-color: var(--bg-main);
-        background-image: 
-            radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
-            radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.1) 0px, transparent 50%),
-            radial-gradient(at 50% 100%, rgba(168, 85, 247, 0.08) 0px, transparent 50%);
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        color: var(--text-primary);
+    /* Global Typography & Font Visibility */
+    html, body, [class*="css"], .stApp {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        background-color: var(--bg-main) !important;
+        color: #f8fafc !important;
+        -webkit-font-smoothing: antialiased;
     }
     
-    h1, h2, h3, h4, .outfit-font {
-        font-family: 'Outfit', sans-serif;
+    /* Ensure ALL Headings & Paragraphs are crisp and 100% visible */
+    h1, h2, h3, h4, h5, h6 {
+        font-family: 'Outfit', sans-serif !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.01em;
+    }
+    
+    p, span, div, li, label, strong, em {
+        color: #f1f5f9;
+    }
+    
+    .stMarkdown, .stMarkdown p, .stMarkdown div {
+        color: #f1f5f9 !important;
+        font-size: 0.96rem;
+        line-height: 1.6;
     }
 
-    /* Sidebar Styling */
+    /* High Contrast Streamlit Tabs */
+    button[data-baseweb="tab"] {
+        background-color: rgba(30, 41, 59, 0.4) !important;
+        border-radius: 10px 10px 0 0 !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        padding: 10px 20px !important;
+        margin-right: 6px !important;
+    }
+    
+    button[data-baseweb="tab"] p, button[data-baseweb="tab"] div, button[data-baseweb="tab"] span {
+        color: #cbd5e1 !important;
+        font-family: 'Outfit', sans-serif !important;
+        font-size: 1rem !important;
+        font-weight: 600 !important;
+    }
+    
+    button[data-baseweb="tab"][aria-selected="true"] {
+        background: rgba(99, 102, 241, 0.25) !important;
+        border-color: #8b5cf6 !important;
+    }
+    
+    button[data-baseweb="tab"][aria-selected="true"] p {
+        color: #ffffff !important;
+        font-weight: 800 !important;
+    }
+
+    /* Sidebar High Contrast Visibility */
     section[data-testid="stSidebar"] {
-        background-color: rgba(10, 14, 23, 0.85);
+        background-color: rgba(11, 15, 25, 0.95) !important;
         backdrop-filter: blur(20px);
-        border-right: 1px solid rgba(255, 255, 255, 0.06);
+        border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
     }
     
-    section[data-testid="stSidebar"] hr {
-        border-color: rgba(255, 255, 255, 0.08);
+    section[data-testid="stSidebar"] * {
+        color: #f1f5f9 !important;
+    }
+    
+    section[data-testid="stSidebar"] h1, 
+    section[data-testid="stSidebar"] h2, 
+    section[data-testid="stSidebar"] h3, 
+    section[data-testid="stSidebar"] h4 {
+        color: #ffffff !important;
+    }
+
+    /* Form Controls & Inputs */
+    .stTextInput label, .stTextArea label, .stSelectbox label, .stSlider label, .stFileUploader label {
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 0.92rem !important;
+        margin-bottom: 6px !important;
+    }
+    
+    .stTextInput input, .stTextArea textarea {
+        background-color: rgba(15, 23, 42, 0.95) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        border-radius: 12px !important;
+        color: #ffffff !important;
+        font-size: 0.98rem !important;
+        font-weight: 500 !important;
+    }
+    
+    .stTextInput input::placeholder, .stTextArea textarea::placeholder {
+        color: #94a3b8 !important;
+    }
+
+    /* Selectbox Dropdown Menu Contrast */
+    div[data-baseweb="select"] {
+        background-color: rgba(15, 23, 42, 0.95) !important;
+        border-radius: 12px !important;
+    }
+    
+    div[data-baseweb="select"] * {
+        color: #ffffff !important;
+    }
+    
+    div[data-baseweb="popover"], div[data-baseweb="menu"] {
+        background-color: #0f172a !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    }
+    
+    li[data-baseweb="menu-item"] * {
+        color: #ffffff !important;
+    }
+
+    /* Expander Styling & High Contrast */
+    div[data-testid="stExpander"] {
+        background: rgba(15, 23, 42, 0.7) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        border-radius: 14px !important;
+        margin: 12px 0 !important;
+    }
+    
+    div[data-testid="stExpander"] summary {
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 1.02rem !important;
+    }
+    
+    div[data-testid="stExpander"] summary p, div[data-testid="stExpander"] summary span {
+        color: #ffffff !important;
+        font-weight: 700 !important;
+    }
+
+    /* Metrics Styling */
+    div[data-testid="stMetricLabel"] {
+        color: #94a3b8 !important;
+        font-size: 0.9rem !important;
+        font-weight: 600 !important;
+    }
+    
+    div[data-testid="stMetricValue"] {
+        color: #ffffff !important;
+        font-family: 'Outfit', sans-serif !important;
+        font-size: 1.8rem !important;
+        font-weight: 800 !important;
     }
 
     /* Hero Banner HUD */
     .hero-banner {
-        background: linear-gradient(135deg, rgba(30, 27, 75, 0.6) 0%, rgba(15, 23, 42, 0.8) 50%, rgba(8, 47, 73, 0.6) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: linear-gradient(135deg, rgba(30, 27, 75, 0.75) 0%, rgba(15, 23, 42, 0.9) 50%, rgba(8, 47, 73, 0.75) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
         border-radius: 20px;
-        padding: 30px 36px;
+        padding: 28px 34px;
         margin-bottom: 25px;
         backdrop-filter: blur(20px);
-        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2);
         position: relative;
-        overflow: hidden;
     }
     
     .hero-banner::before {
@@ -86,32 +201,31 @@ CUSTOM_CSS = """
         top: 0;
         left: 0;
         right: 0;
-        height: 2px;
+        height: 3px;
         background: linear-gradient(90deg, #6366f1, #38bdf8, #ec4899);
+        border-radius: 20px 20px 0 0;
     }
 
     .hero-title {
         font-family: 'Outfit', sans-serif;
-        font-size: 2.6rem;
+        font-size: 2.5rem;
         font-weight: 800;
         letter-spacing: -0.02em;
-        background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: #ffffff !important;
         margin-bottom: 6px;
     }
     
     .hero-tagline {
-        font-size: 1.1rem;
-        color: #94a3b8;
+        font-size: 1.08rem;
+        color: #e2e8f0 !important;
         font-weight: 400;
         line-height: 1.6;
     }
     
     .status-dot {
         display: inline-block;
-        width: 8px;
-        height: 8px;
+        width: 10px;
+        height: 10px;
         border-radius: 50%;
         background-color: #22c55e;
         box-shadow: 0 0 12px #22c55e;
@@ -125,52 +239,43 @@ CUSTOM_CSS = """
         100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
 
-    /* Modern Pill Badges */
+    /* Badges & Pills */
     .sleek-badge {
         display: inline-flex;
         align-items: center;
-        background: rgba(99, 102, 241, 0.15);
-        color: #a5b4fc;
-        border: 1px solid rgba(165, 180, 252, 0.3);
-        padding: 5px 14px;
+        background: rgba(99, 102, 241, 0.2);
+        color: #c7d2fe !important;
+        border: 1px solid rgba(165, 180, 252, 0.4);
+        padding: 6px 14px;
         border-radius: 100px;
-        font-size: 0.82rem;
-        font-weight: 600;
-        letter-spacing: 0.03em;
-        backdrop-filter: blur(8px);
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
     }
     
     .skill-pill {
         display: inline-flex;
         align-items: center;
-        background: rgba(15, 23, 42, 0.8);
-        color: #38bdf8;
-        border: 1px solid rgba(56, 189, 248, 0.25);
-        padding: 6px 14px;
+        background: rgba(15, 23, 42, 0.9);
+        color: #38bdf8 !important;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        padding: 7px 16px;
         border-radius: 12px;
-        font-size: 0.85rem;
-        font-weight: 600;
+        font-size: 0.88rem;
+        font-weight: 700;
         margin: 4px;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    }
-    
-    .skill-pill:hover {
-        background: rgba(56, 189, 248, 0.2);
-        border-color: #38bdf8;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
     }
 
     /* Question HUD Card */
     .hud-question-card {
-        background: linear-gradient(135deg, rgba(20, 27, 45, 0.9) 0%, rgba(13, 17, 28, 0.95) 100%);
-        border: 1px solid rgba(139, 92, 246, 0.35);
+        background: linear-gradient(135deg, rgba(20, 27, 45, 0.95) 0%, rgba(13, 17, 28, 0.98) 100%);
+        border: 1px solid rgba(139, 92, 246, 0.45);
         border-radius: 18px;
         padding: 26px 30px;
         margin: 20px 0;
         position: relative;
-        box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.6), 0 0 20px rgba(139, 92, 246, 0.15);
+        box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.6), 0 0 25px rgba(139, 92, 246, 0.2);
     }
 
     .hud-question-card::before {
@@ -179,7 +284,7 @@ CUSTOM_CSS = """
         left: 0;
         top: 20px;
         bottom: 20px;
-        width: 4px;
+        width: 5px;
         background: linear-gradient(180deg, #8b5cf6, #38bdf8);
         border-radius: 0 4px 4px 0;
     }
@@ -193,8 +298,8 @@ CUSTOM_CSS = """
 
     .round-pill {
         background: linear-gradient(135deg, #6366f1, #8b5cf6);
-        color: #ffffff;
-        font-size: 0.75rem;
+        color: #ffffff !important;
+        font-size: 0.8rem;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.08em;
@@ -203,27 +308,27 @@ CUSTOM_CSS = """
     }
 
     .category-text {
-        color: #94a3b8;
-        font-size: 0.85rem;
-        font-weight: 500;
+        color: #cbd5e1 !important;
+        font-size: 0.9rem;
+        font-weight: 600;
     }
 
     .hud-question-title {
         font-family: 'Outfit', sans-serif;
-        font-size: 1.35rem;
+        font-size: 1.4rem;
         font-weight: 700;
-        color: #ffffff;
+        color: #ffffff !important;
         line-height: 1.5;
-        margin: 10px 0;
+        margin: 12px 0;
     }
 
     .hud-anchor-tip {
-        background: rgba(30, 41, 59, 0.5);
-        border: 1px dashed rgba(255, 255, 255, 0.15);
-        border-radius: 8px;
-        padding: 10px 14px;
-        font-size: 0.88rem;
-        color: #cbd5e1;
+        background: rgba(30, 41, 59, 0.7);
+        border: 1px dashed rgba(255, 255, 255, 0.25);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 0.92rem;
+        color: #f1f5f9 !important;
         margin-top: 14px;
     }
 
@@ -254,8 +359,8 @@ CUSTOM_CSS = """
 
     /* Feedback HUD Cards */
     .eval-card {
-        background: rgba(17, 24, 39, 0.8);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(17, 24, 39, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.14);
         border-radius: 16px;
         padding: 22px;
         margin: 16px 0;
@@ -273,29 +378,29 @@ CUSTOM_CSS = """
     }
     
     .score-dial-green {
-        background: rgba(34, 197, 94, 0.15);
-        color: #4ade80;
-        border: 1px solid rgba(34, 197, 94, 0.4);
-        box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
+        background: rgba(34, 197, 94, 0.2);
+        color: #4ade80 !important;
+        border: 1px solid rgba(34, 197, 94, 0.5);
+        box-shadow: 0 0 20px rgba(34, 197, 94, 0.25);
     }
     
     .score-dial-yellow {
-        background: rgba(234, 179, 8, 0.15);
-        color: #facc15;
-        border: 1px solid rgba(234, 179, 8, 0.4);
-        box-shadow: 0 0 20px rgba(234, 179, 8, 0.2);
+        background: rgba(234, 179, 8, 0.2);
+        color: #facc15 !important;
+        border: 1px solid rgba(234, 179, 8, 0.5);
+        box-shadow: 0 0 20px rgba(234, 179, 8, 0.25);
     }
     
     .score-dial-red {
-        background: rgba(239, 68, 68, 0.15);
-        color: #f87171;
-        border: 1px solid rgba(239, 68, 68, 0.4);
-        box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+        background: rgba(239, 68, 68, 0.2);
+        color: #f87171 !important;
+        border: 1px solid rgba(239, 68, 68, 0.5);
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.25);
     }
 
     .star-tip-box {
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.05) 100%);
-        border: 1px solid rgba(245, 158, 11, 0.3);
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.1) 100%);
+        border: 1px solid rgba(245, 158, 11, 0.4);
         border-radius: 12px;
         padding: 16px 20px;
         margin-top: 14px;
@@ -303,74 +408,33 @@ CUSTOM_CSS = """
 
     /* Bento Grid Project Card */
     .bento-card {
-        background: rgba(17, 24, 39, 0.7);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(17, 24, 39, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 14px;
-        padding: 18px 22px;
+        padding: 20px 24px;
         margin-bottom: 14px;
-        transition: all 0.25s ease;
-    }
-    
-    .bento-card:hover {
-        border-color: rgba(99, 102, 241, 0.4);
-        transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
     }
 
     /* RAG Citation Bubble */
     .citation-bubble {
-        background: rgba(30, 41, 59, 0.6);
-        border: 1px solid rgba(56, 189, 248, 0.25);
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(56, 189, 248, 0.35);
         border-left: 4px solid #38bdf8;
-        padding: 10px 16px;
-        margin: 6px 0;
+        padding: 12px 18px;
+        margin: 8px 0;
         border-radius: 0 10px 10px 0;
-        font-size: 0.88rem;
-        color: #cbd5e1;
+        font-size: 0.92rem;
+        color: #f1f5f9 !important;
     }
 
-    /* Sleek Streamlit Widgets */
+    /* Button Contrast */
     .stButton>button {
-        font-family: 'Outfit', sans-serif;
-        font-weight: 700;
-        border-radius: 12px;
-        padding: 10px 24px;
-        letter-spacing: 0.02em;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    
-    .stButton>button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
-    }
-
-    .stTextInput>div>div>input, .stTextArea>div>div>textarea {
-        background-color: rgba(15, 23, 42, 0.8) !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        font-family: 'Outfit', sans-serif !important;
+        font-weight: 700 !important;
+        font-size: 1rem !important;
         border-radius: 12px !important;
-        color: #f8fafc !important;
-        font-family: 'Plus Jakarta Sans', sans-serif !important;
-    }
-
-    .stTextInput>div>div>input:focus, .stTextArea>div>div>textarea:focus {
-        border-color: #8b5cf6 !important;
-        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25) !important;
-    }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-        background: rgba(10, 14, 23, 0.5);
-    }
-    ::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.15);
-        border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-        background: rgba(255, 255, 255, 0.3);
+        color: #ffffff !important;
     }
 </style>
 """
